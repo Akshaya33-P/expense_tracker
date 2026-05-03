@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Expense Tracker Dashboard - View your financial analytics">
+    <title>Expense Tracker — Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-logo">💰</div>
+                <span class="topbar-title">Expense Tracker</span>
+            </div>
+            <div class="topbar-right">
+                <span class="user-greeting">Hello, <span id="username-display">User</span></span>
+                <button class="btn-logout" id="btn-logout">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card balance">
+                    <div class="card-header">
+                        <span class="card-label">Total Balance</span>
+                        <div class="card-icon">⚖️</div>
+                    </div>
+                    <div class="card-value" id="total-balance">₹0.00</div>
+                </div>
+                <div class="summary-card income">
+                    <div class="card-header">
+                        <span class="card-label">Total Income</span>
+                        <div class="card-icon">📈</div>
+                    </div>
+                    <div class="card-value" id="total-income">₹0.00</div>
+                </div>
+                <div class="summary-card expense">
+                    <div class="card-header">
+                        <span class="card-label">Total Expenses</span>
+                        <div class="card-icon">📉</div>
+                    </div>
+                    <div class="card-value" id="total-expenses">₹0.00</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <h3>Monthly Overview</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="monthly-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>Expense Categories</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="category-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="transactions-section">
+                <div class="section-header">
+                    <h3>Transactions</h3>
+                    <button class="btn-add" id="btn-add-transaction">
+                        <span>+</span> Add Transaction
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Type</label>
+                        <select id="filter-type">
+                            <option value="">All Types</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Category</label>
+                        <select id="filter-category">
+                            <option value="">All Categories</option>
+                            <option value="salary">Salary</option>
+                            <option value="freelance">Freelance</option>
+                            <option value="investments">Investments</option>
+                            <option value="food">Food</option>
+                            <option value="travel">Travel</option>
+                            <option value="shopping">Shopping</option>
+                            <option value="bills">Bills</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="health">Health</option>
+                            <option value="education">Education</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>From</label>
+                        <input type="date" id="filter-start-date">
+                    </div>
+                    <div class="filter-group">
+                        <label>To</label>
+                        <input type="date" id="filter-end-date">
+                    </div>
+                    <button class="btn-clear-filter" id="btn-clear-filters">Clear Filters</button>
+                </div>
+
+                <!-- Table -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-tbody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="empty-state" style="display: none;">
+                        <div class="empty-icon">📭</div>
+                        <p>No transactions found. Add your first one!</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div class="modal-overlay" id="transaction-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Transaction</h3>
+                <button class="btn-close-modal" id="btn-close-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="transaction-form">
+                    <input type="hidden" id="transaction-id">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <div class="type-toggle">
+                            <label class="active-income" id="type-income-label">
+                                <input type="radio" name="type" value="income" checked>
+                                <span>💰 Income</span>
+                            </label>
+                            <label id="type-expense-label">
+                                <input type="radio" name="type" value="expense">
+                                <span>💸 Expense</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-category">Category</label>
+                        <select id="txn-category" required>
+                            <option value="">Select category</option>
+                            <optgroup label="Income">
+                                <option value="salary">Salary</option>
+                                <option value="freelance">Freelance</option>
+                                <option value="investments">Investments</option>
+                                <option value="other">Other Income</option>
+                            </optgroup>
+                            <optgroup label="Expenses">
+                                <option value="food">Food</option>
+                                <option value="travel">Travel</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="bills">Bills</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="health">Health</option>
+                                <option value="education">Education</option>
+                                <option value="other">Other</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-amount">Amount (₹)</label>
+                        <input type="number" id="txn-amount" placeholder="0.00" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-description">Description</label>
+                        <input type="text" id="txn-description" placeholder="What was this for?">
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-date">Date</label>
+                        <input type="date" id="txn-date" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="btn-modal-cancel">Cancel</button>
+                <button class="btn-save" id="btn-modal-save">Save Transaction</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal confirm-modal">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="btn-close-modal" id="btn-close-delete-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this transaction? This action cannot be undone.</p>
+                <input type="hidden" id="delete-txn-id">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="btn-delete-cancel">Cancel</button>
+                <button class="btn-delete-confirm" id="btn-delete-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/js/charts.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
